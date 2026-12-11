@@ -12,7 +12,7 @@ class MyLinearRegression():
 	y_hat = np.array([])
 
 	def __init__(self, mean = 0.0, std = 1.0, is_trained = False,
-		thethas =  np.zeros((2, 1)), alpha = 0.5, max_iter = 100, x = np.array([]), y = np.array([]) ,y_hat = np.array([])):
+		thethas =  np.zeros((2, 1)), alpha = 0.5, max_iter = 1000, x = np.array([]), y = np.array([]) ,y_hat = np.array([])):
 		self.mean = mean
 		self.std = std
 		self.is_trained = is_trained
@@ -29,10 +29,9 @@ class MyLinearRegression():
 
 	def predict(self, x):
 		x_norm =  self.__normalize(x)
-		return (self.thetas[0] + self.thetas[1] * x_norm)[0]
+		return float(self.thetas[0] + self.thetas[1] * x_norm)
 
 	def __gradient(self, X, y, thetas):
-		self.y_hat = X @ thetas
 		return X.T @ (X @ thetas - y) / len(X)
 
 	def __normalize(self, x):
@@ -54,6 +53,7 @@ class MyLinearRegression():
 			new_thetas -= self.alpha * self.__gradient(X, y, new_thetas)
 		self.thetas = new_thetas
 		self.is_trained = True
+		self.y_hat = self.predicts(self.x)
 		np.savez("model",
 			mean = self.mean,
 			std = self.std,
@@ -73,3 +73,8 @@ class MyLinearRegression():
 		plt.scatter(self.x, self.y)
 		plt.vlines(self.x, self.y, self.y_hat, linestyles ="dashed", color ="r")
 		plt.show()
+
+	def loss(self):
+		l = (self.y - self.y_hat) ** 2
+		return np.sum(l / (2* len(self.y)))
+

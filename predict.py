@@ -14,7 +14,8 @@ def main():
 			print("entraîne d'abord le modèle.!")
 		else:
 			print(ml.predict(val))
-			ml.plot()
+			# ml.plot()
+			# print(ml.loss())
 	except ValueError as e:
 		print(e)
 
