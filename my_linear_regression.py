@@ -1,5 +1,5 @@
 import numpy as np
-
+import matplotlib.pyplot as plt
 class MyLinearRegression():
 	mean = 0.0
 	std = 1.0
@@ -7,15 +7,21 @@ class MyLinearRegression():
 	thetas = np.zeros((2, 1))
 	alpha=0.5
 	max_iter=100
+	x = np.array([])
+	y = np.array([])
+	y_hat = np.array([])
 
 	def __init__(self, mean = 0.0, std = 1.0, is_trained = False,
-	thethas =  np.zeros((2, 1)), alpha = 0.5, max_iter = 100):
+		thethas =  np.zeros((2, 1)), alpha = 0.5, max_iter = 100, x = np.array([]), y = np.array([]) ,y_hat = np.array([])):
 		self.mean = mean
 		self.std = std
 		self.is_trained = is_trained
 		self.thetas = thethas
 		self.alpha= alpha
 		self.max_iter= max_iter
+		self.x = x
+		self.y = y
+		self.y_hat = y_hat
 
 	def predicts(self, x):
 		X = self.__X(x)
@@ -26,6 +32,7 @@ class MyLinearRegression():
 		return (self.thetas[0] + self.thetas[1] * x_norm)[0]
 
 	def __gradient(self, X, y, thetas):
+		self.y_hat = X @ thetas
 		return X.T @ (X @ thetas - y) / len(X)
 
 	def __normalize(self, x):
@@ -39,6 +46,8 @@ class MyLinearRegression():
 	def training(self, x, y):
 		self.mean = x.mean()
 		self.std = x.std()
+		self.x = x
+		self.y = y
 		X = self.__X(x)
 		new_thetas = self.thetas.astype(float)
 		for _ in range(self.max_iter):
@@ -51,8 +60,16 @@ class MyLinearRegression():
 			is_trained = self.is_trained,
 			thetas = self.thetas,
 			alpha= self.alpha,
-			max_iter=int(self.max_iter)
+			max_iter=int(self.max_iter),
+			x = self.x,
+			y = self.y,
+			y_hat = self.y_hat
 		)
 		print("Training Finished Successfuly !")
 		return new_thetas
 
+	def plot(self):
+		plt.plot(self.x, self.y_hat, color="r")
+		plt.scatter(self.x, self.y)
+		plt.vlines(self.x, self.y, self.y_hat, linestyles ="dashed", color ="r")
+		plt.show()
